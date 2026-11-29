@@ -11,6 +11,7 @@ export function money(n, { cents = true } = {}) {
   if (Math.abs(v) >= 1) return "$" + v.toFixed(cents ? 2 : 0);
   if (Math.abs(v) >= 0.01) return "$" + v.toFixed(2);
   if (v === 0) return "$0";
+  if (Math.abs(v) < 0.001) return "<$0.001";
   return "$" + v.toFixed(3);
 }
 
