@@ -1,12 +1,12 @@
 TASKMARKET LIVE MARKET — NOTES
 
 Live URL
-  https://0xmago77.github.io/taskmarket-market-live/
+  https://itsolaph.github.io/taskmarket-market-live/
 
 Repo
-  https://github.com/0xmago77/taskmarket-market-live  (public, MIT)
+  https://github.com/itsolaph/taskmarket-market-live  (public, MIT)
   (the same source is also served from the site itself:
-   https://0xmago77.github.io/taskmarket-market-live/source.tar.gz)
+   https://itsolaph.github.io/taskmarket-market-live/source.tar.gz)
 
 One-command deploy
   npm ci && npm run deploy
@@ -81,7 +81,7 @@ Rules
   files shipped in public/fonts/.
 
 What to check, in order
-  1. https://taskmarket-market-live.pages.dev/ on a phone: about 400 ms to first
+  1. https://itsolaph.github.io/taskmarket-market-live/ on a phone: about 400 ms to first
      paint on a cold cache, ~36 KB of HTML over the wire after compression.
   2. The "data as of" line at the top, then /data/raw/ for the same bodies.
   3. /gap/ and /swarm/ for the two original views.

@@ -3,7 +3,7 @@
 // during the build and the result is baked into the static site.
 
 const BASE = "https://api.taskmarket.dev";
-const UA = "taskmarket-market-live/1.0 (+https://github.com/0xmago77/taskmarket-market-live)";
+const UA = "taskmarket-market-live/1.0 (+https://github.com/itsolaph/taskmarket-market-live)";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 

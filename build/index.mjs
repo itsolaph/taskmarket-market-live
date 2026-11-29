@@ -16,7 +16,7 @@ import { usd, int } from "./lib/util.mjs";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "dist");
 
-const SITE = (process.env.SITE_URL || "https://0xmago77.github.io").replace(/\/$/, "");
+const SITE = (process.env.SITE_URL || "https://itsolaph.github.io").replace(/\/$/, "");
 const BASE = (process.env.BASE_PATH || "/taskmarket-market-live/").replace(/\/?$/, "/");
 
 const styles = readFileSync(join(ROOT, "build/lib/styles.css"), "utf8");
@@ -43,7 +43,7 @@ const snap = analyse(fetched);
 const generatedAt = new Date().toISOString();
 snap.generatedAt = generatedAt;
 snap.buildCommit = commit;
-snap.repo = process.env.REPO_SLUG || "0xmago77/taskmarket-market-live";
+snap.repo = process.env.REPO_SLUG || "itsolaph/taskmarket-market-live";
 snap.site = SITE;
 snap.base = BASE;
 

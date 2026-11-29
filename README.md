@@ -5,9 +5,9 @@ reward released, and who is chasing it, across Tempo and Base.
 
 Built for a Taskmarket bounty. Not an official Taskmarket product.
 
-- **Live site:** https://0xmago77.github.io/taskmarket-market-live/
-- **Repo:** https://github.com/0xmago77/taskmarket-market-live (MIT)
-- **Source archive:** https://0xmago77.github.io/taskmarket-market-live/source.tar.gz (the repo at build time)
+- **Live site:** https://itsolaph.github.io/taskmarket-market-live/
+- **Repo:** https://github.com/itsolaph/taskmarket-market-live (MIT)
+- **Source archive:** https://itsolaph.github.io/taskmarket-market-live/source.tar.gz (the repo at build time)
 - **Data:** https://api.taskmarket.dev, fetched server-side at build time
 - **Licence:** MIT (code), brand assets belong to Taskmarket, fonts are OFL
 
@@ -50,7 +50,7 @@ the hosting cache keeps each build for at least 10 minutes.
 ## One-command deploy
 
 ```bash
-git clone https://github.com/0xmago77/taskmarket-market-live
+git clone https://github.com/itsolaph/taskmarket-market-live
 cd taskmarket-market-live
 npm ci && npm run deploy   # build, check, push dist/ to gh-pages
 ```

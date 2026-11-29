@@ -17,7 +17,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/0xmago77/taskmarket-market-live.git"
+    "url": "git+https://github.com/itsolaph/taskmarket-market-live.git"
   },
   "keywords": ["taskmarket", "dashboard", "tempo", "base", "static-site"],
   "devDependencies": {
