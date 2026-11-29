@@ -1,0 +1,26 @@
+{
+  "name": "taskmarket-market-live",
+  "version": "1.0.0",
+  "private": false,
+  "description": "A public, read-only live visualizer for Taskmarket's market data (Tempo + Base). Built for a paid Taskmarket bounty; not an official Taskmarket product.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node build/index.mjs",
+    "verify": "node scripts/verify.mjs",
+    "serve": "node scripts/serve.mjs",
+    "check": "node scripts/check.mjs",
+    "deploy": "node scripts/deploy.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0xmago77/taskmarket-market-live.git"
+  },
+  "keywords": ["taskmarket", "dashboard", "tempo", "base", "static-site"],
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2"
+  }
+}
