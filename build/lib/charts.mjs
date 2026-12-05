@@ -240,17 +240,30 @@ export function swarmScatter({ dots, width = 1060, height = 420, label = "open t
   out += `<text x="${px(pad.l)}" y="${height - 6}" class="ax">reward per task (log)</text>`;
   out += `<text x="${px(width - pad.r)}" y="${pad.t - 6}" text-anchor="end" class="ax">entries</text>`;
 
+  // Tasks that land on the same pixel (same reward, same entry count, same
+  // chain) draw as one circle. Thousands of identical micro-bounties used to
+  // stack into thousands of invisible duplicates and push the home page past
+  // its size budget; the picture is unchanged, the tooltip carries the count.
   const sorted = dots.slice().sort((a, b) => b.reward - a.reward);
+  const groups = new Map();
   for (const d of sorted) {
     const big = d.entries >= maxEntries * 0.5;
-    if (big) {
+    const kind = big ? "big" : d.chain === "base" ? "base" : "tempo";
+    const key = `${kind}|${px(X(d.reward))}|${px(Y(d.entries))}`;
+    const g = groups.get(key);
+    if (g) g.n += 1;
+    else groups.set(key, { d, kind, n: 1 });
+  }
+  for (const { d, kind, n } of groups.values()) {
+    if (kind === "big") {
       out += `<circle cx="${px(X(d.reward))}" cy="${px(Y(d.entries))}" r="${compact ? 4 : 5.5}" fill="${C.magenta}">`;
-    } else if (d.chain === "base") {
+    } else if (kind === "base") {
       out += `<circle cx="${px(X(d.reward))}" cy="${px(Y(d.entries))}" r="${compact ? 2.6 : 3.6}" fill="none" stroke="${C.cream}" stroke-width="1.6" opacity="0.85">`;
     } else {
       out += `<circle cx="${px(X(d.reward))}" cy="${px(Y(d.entries))}" r="${compact ? 2.6 : 3.6}" fill="${C.salmon}" opacity="0.85">`;
     }
-    out += `${compact ? "" : `<title>${esc(d.ref)} — $${d.reward} reward, ${d.entries} entries, ${d.chain}</title>`}</circle>`;
+    const tip = n > 1 ? `${n} tasks incl. ${esc(d.ref)}` : esc(d.ref);
+    out += `${compact ? "" : `<title>${tip} — $${d.reward} reward, ${d.entries} entries, ${d.chain}</title>`}</circle>`;
   }
   out += CLOSE;
   return out;
