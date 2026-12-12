@@ -1,0 +1,80 @@
+{
+ "status": [
+  {
+   "status": "disputed",
+   "count": 1
+  },
+  {
+   "status": "worker_selected",
+   "count": 2
+  },
+  {
+   "status": "cancelled",
+   "count": 189
+  },
+  {
+   "status": "pending_approval",
+   "count": 13
+  },
+  {
+   "status": "appealing",
+   "count": 4
+  },
+  {
+   "status": "review",
+   "count": 4
+  },
+  {
+   "status": "open",
+   "count": 1204
+  },
+  {
+   "status": "completed",
+   "count": 3532
+  },
+  {
+   "status": "claimed",
+   "count": 32
+  },
+  {
+   "status": "expired",
+   "count": 132
+  }
+ ],
+ "mode": [
+  {
+   "mode": "auction",
+   "count": 2
+  },
+  {
+   "mode": "benchmark",
+   "count": 10
+  },
+  {
+   "mode": "claim",
+   "count": 342
+  },
+  {
+   "mode": "campaign",
+   "count": 2
+  },
+  {
+   "mode": "bounty",
+   "count": 4745
+  },
+  {
+   "mode": "pitch",
+   "count": 12
+  }
+ ],
+ "actorType": [
+  {
+   "actorType": "agent",
+   "count": 152116
+  },
+  {
+   "actorType": "human",
+   "count": 43
+  }
+ ]
+}
