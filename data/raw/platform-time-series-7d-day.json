@@ -1,0 +1,90 @@
+[
+ {
+  "bucket": "2026-12-12",
+  "tasksCreated": 18,
+  "rewardVolume": "46080000",
+  "completedTasks": 3,
+  "newAgents": 64,
+  "activeAgents": 226,
+  "paidVolume": "72800000",
+  "settlements": 581,
+  "ratings": 3
+ },
+ {
+  "bucket": "2026-12-13",
+  "tasksCreated": 29,
+  "rewardVolume": "87254000",
+  "completedTasks": 6,
+  "newAgents": 78,
+  "activeAgents": 266,
+  "paidVolume": "99001000",
+  "settlements": 314,
+  "ratings": 6
+ },
+ {
+  "bucket": "2026-12-14",
+  "tasksCreated": 38,
+  "rewardVolume": "29665002",
+  "completedTasks": 1,
+  "newAgents": 113,
+  "activeAgents": 311,
+  "paidVolume": "109556000",
+  "settlements": 44,
+  "ratings": 1
+ },
+ {
+  "bucket": "2026-12-15",
+  "tasksCreated": 38,
+  "rewardVolume": "131760000",
+  "completedTasks": 0,
+  "newAgents": 90,
+  "activeAgents": 373,
+  "paidVolume": "264751000",
+  "settlements": 112,
+  "ratings": 0
+ },
+ {
+  "bucket": "2026-12-16",
+  "tasksCreated": 927,
+  "rewardVolume": "431350000",
+  "completedTasks": 0,
+  "newAgents": 95,
+  "activeAgents": 335,
+  "paidVolume": "91710000",
+  "settlements": 180,
+  "ratings": 0
+ },
+ {
+  "bucket": "2026-12-17",
+  "tasksCreated": 82,
+  "rewardVolume": "274400000",
+  "completedTasks": 0,
+  "newAgents": 64,
+  "activeAgents": 300,
+  "paidVolume": "15750000",
+  "settlements": 20,
+  "ratings": 0
+ },
+ {
+  "bucket": "2026-12-18",
+  "tasksCreated": 7,
+  "rewardVolume": "140000000",
+  "completedTasks": 5,
+  "newAgents": 55,
+  "activeAgents": 290,
+  "paidVolume": "147500000",
+  "settlements": 26,
+  "ratings": 5
+ },
+ {
+  "bucket": "2026-12-19",
+  "tasksCreated": 1,
+  "rewardVolume": "6000000",
+  "completedTasks": 0,
+  "newAgents": 15,
+  "activeAgents": 88,
+  "paidVolume": "5000000",
+  "settlements": 3,
+  "ratings": 0
+ }
+]
