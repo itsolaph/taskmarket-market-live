@@ -1,15 +1,20 @@
 // Independent re-check of the published snapshot against the live API.
 //
-// It re-fetches everything and recomputes the numbers that do not change with
-// time (stats, series buckets that are already closed, and per-chain totals
-// restricted to tasks created before the snapshot's cutoff). Any difference is
-// a hard failure. Run after `npm run build`, or on its own.
+// It re-fetches everything and checks:
+// - Hard invariants that must not change with time (closed series buckets'
+//   tasksCreated/rewardVolume, per-chain totals restricted to tasks created
+//   before the snapshot's cutoff, and byte-identical breakdowns across chainIds).
+// - Live mutable counters (market/stats, breakdowns totals, closed-bucket
+//   paidVolume as older tasks settle, and submissionCount) are verified for
+//   schema + monotonic sanity and reported as `info` when live activity moves
+//   them between build and verify.
+// Run after `npm run build`, or on its own.
 
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { getJSON, getAllTasks, CHAINS } from "../build/lib/api.mjs";
-import { usd, int } from "../build/lib/util.mjs";
+import { usd } from "../build/lib/util.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const snap = JSON.parse(readFileSync(join(ROOT, "dist/data/snapshot.json"), "utf8"));
@@ -22,22 +27,106 @@ function compare(name, a, b) {
   rows.push({ name, snapshot: a, live: b, ok });
 }
 
-// 1. Headline numbers, per chain.
+function sameKeys(a, b) {
+  const ka = Object.keys(a || {}).sort();
+  const kb = Object.keys(b || {}).sort();
+  return ka.length > 0 && JSON.stringify(ka) === JSON.stringify(kb);
+}
+
+function nonNegIntMap(obj) {
+  return Object.values(obj || {}).every((v) => Number.isInteger(v) && v >= 0);
+}
+
+function sumCounts(arr) {
+  return (arr || []).reduce((acc, item) => acc + (Number(item?.count) || 0), 0);
+}
+
+function countOf(arr, key, value) {
+  const found = (arr || []).find((item) => item?.[key] === value);
+  return found ? Number(found.count) || 0 : 0;
+}
+
+function utcWeekStart(date) {
+  const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+  const daysSinceMonday = (d.getUTCDay() + 6) % 7;
+  d.setUTCDate(d.getUTCDate() - daysSinceMonday);
+  return d.toISOString().slice(0, 10);
+}
+
+// 1. Headline numbers, per chain (live counters; assert schema + monotonic floors).
 for (const c of CHAINS) {
   const { body } = await getJSON(`/api/market/stats?chainId=${c.id}`);
-  compare(`market/stats ${c.id}`, snap.platform.stats[c.id], body);
+  const saved = snap.platform.stats[c.id];
+  const exact = JSON.stringify(saved) === JSON.stringify(body);
+  const valid =
+    sameKeys(saved, body) &&
+    nonNegIntMap(body) &&
+    body.registeredWorkers >= saved.registeredWorkers &&
+    body.paidWorkers >= saved.paidWorkers &&
+    body.activeWallets >= saved.activeWallets;
+  if (!valid) {
+    failures++;
+    rows.push({ name: `market/stats ${c.id}`, snapshot: saved, live: body, ok: false });
+  } else if (exact) {
+    rows.push({ name: `market/stats ${c.id}`, snapshot: saved, live: body, ok: true });
+  } else {
+    rows.push({
+      info: true,
+      ok: true,
+      name: `market/stats ${c.id} (live counters moved, monotonic ok)`,
+      snapshot: saved,
+      live: body,
+    });
+  }
 }
 
 // 2. The scope claim: breakdowns are byte-identical for both chainIds.
-const { body: bdT } = await getJSON("/api/stats/breakdowns?chainId=4217");
-const { body: bdB } = await getJSON("/api/stats/breakdowns?chainId=8453");
-const sameScope = JSON.stringify(bdT) === JSON.stringify(bdB);
+// Retry once if a live event lands between the two back-to-back calls.
+let bdT;
+let bdB;
+let sameScope = false;
+for (let attempt = 0; attempt < 2; attempt++) {
+  ({ body: bdT } = await getJSON("/api/stats/breakdowns?chainId=4217"));
+  ({ body: bdB } = await getJSON("/api/stats/breakdowns?chainId=8453"));
+  sameScope = JSON.stringify(bdT) === JSON.stringify(bdB);
+  if (sameScope) break;
+}
 if (!sameScope) failures++;
-rows.push({ name: "breakdowns answer the same for 4217 and 8453", snapshot: "identical", live: sameScope ? "identical" : "different", ok: sameScope });
-compare("breakdowns vs snapshot", snap.platform.breakdowns, bdT);
+rows.push({
+  name: "breakdowns answer the same for 4217 and 8453",
+  snapshot: "identical",
+  live: sameScope ? "identical" : "different",
+  ok: sameScope,
+});
 
-// 3. Series: closed buckets must reproduce exactly.
-const today = new Date().toISOString().slice(0, 10);
+const savedBd = snap.platform.breakdowns;
+const bdExact = JSON.stringify(savedBd) === JSON.stringify(bdT);
+const bdValid =
+  sameKeys(savedBd, bdT) &&
+  sumCounts(bdT.status) >= sumCounts(savedBd.status) &&
+  sumCounts(bdT.mode) >= sumCounts(savedBd.mode) &&
+  sumCounts(bdT.actorType) >= sumCounts(savedBd.actorType) &&
+  countOf(bdT.status, "status", "completed") >= countOf(savedBd.status, "status", "completed");
+if (!bdValid) {
+  failures++;
+  rows.push({ name: "breakdowns vs snapshot", snapshot: savedBd, live: bdT, ok: false });
+} else if (bdExact) {
+  rows.push({ name: "breakdowns vs snapshot", snapshot: savedBd, live: bdT, ok: true });
+} else {
+  rows.push({
+    info: true,
+    ok: true,
+    name: "breakdowns vs snapshot (live counters moved, monotonic ok)",
+    snapshot: { tasks: sumCounts(savedBd.status), actors: sumCounts(savedBd.actorType) },
+    live: { tasks: sumCounts(bdT.status), actors: sumCounts(bdT.actorType) },
+  });
+}
+
+// 3. Series: truly closed buckets must reproduce tasksCreated & rewardVolume
+// exactly, while paidVolume is monotonically non-decreasing as older tasks settle.
+const now = new Date();
+const today = now.toISOString().slice(0, 10);
+const currentWeekStart = utcWeekStart(now);
 for (const [key, range, bucket] of [
   ["30d", "30d", "day"],
   ["90d", "90d", "day"],
@@ -45,19 +134,47 @@ for (const [key, range, bucket] of [
 ]) {
   const { body } = await getJSON(`/api/stats/platform-time-series?chainId=4217&range=${range}&bucket=${bucket}`);
   const byBucket = new Map(snap.platform.ranges[key].buckets.map((b) => [b.bucket, b]));
-  const shared = body.filter((b) => b.bucket < today && byBucket.has(b.bucket));
-  const totals = { tasksCreated: 0, rewardVolume: 0, paidVolume: 0 };
-  const liveTotals = { tasksCreated: 0, rewardVolume: 0, paidVolume: 0 };
+  const cutoffBucket = bucket === "week" ? currentWeekStart : today;
+  const shared = body.filter((b) => b.bucket < cutoffBucket && byBucket.has(b.bucket));
+  const totals = { tasksCreated: 0, rewardVolume: 0 };
+  const liveTotals = { tasksCreated: 0, rewardVolume: 0 };
+  let snapPaid = 0;
+  let livePaid = 0;
   for (const b of shared) {
     const s = byBucket.get(b.bucket);
     totals.tasksCreated += s.tasksCreated;
     totals.rewardVolume += Number(s.rewardVolume);
-    totals.paidVolume += Number(s.paidVolume);
+    snapPaid += Number(s.paidVolume);
     liveTotals.tasksCreated += b.tasksCreated;
     liveTotals.rewardVolume += Number(b.rewardVolume);
-    liveTotals.paidVolume += Number(b.paidVolume);
+    livePaid += Number(b.paidVolume);
   }
-  compare(`series ${key}: closed buckets (${shared.length})`, totals, liveTotals);
+  const exactCreated = JSON.stringify(totals) === JSON.stringify(liveTotals);
+  const paidMonotonic = livePaid >= snapPaid;
+  if (!exactCreated || !paidMonotonic) {
+    failures++;
+    rows.push({
+      name: `series ${key}: closed buckets (${shared.length})`,
+      snapshot: { ...totals, paidVolume: snapPaid },
+      live: { ...liveTotals, paidVolume: livePaid },
+      ok: false,
+    });
+  } else if (livePaid === snapPaid) {
+    rows.push({
+      name: `series ${key}: closed buckets (${shared.length})`,
+      snapshot: { ...totals, paidVolume: snapPaid },
+      live: { ...liveTotals, paidVolume: livePaid },
+      ok: true,
+    });
+  } else {
+    rows.push({
+      info: true,
+      ok: true,
+      name: `series ${key}: closed buckets (${shared.length}, paidVolume settled post-snapshot)`,
+      snapshot: { ...totals, paidVolume: snapPaid },
+      live: { ...liveTotals, paidVolume: livePaid },
+    });
+  }
 }
 
 // 4. Task-derived totals, restricted to tasks created before the cutoff.
